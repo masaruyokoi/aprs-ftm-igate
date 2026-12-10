@@ -45,7 +45,7 @@ Configure the transceiver to decode APRS packets internally and output them over
 ### 1. Clone and Prepare
 
 ```bash
-git clone <your-repository-url>
+git clone this-repository-url
 cd ftm-aprs-rxonly-igate
 ```
 
