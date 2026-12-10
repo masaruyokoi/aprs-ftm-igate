@@ -1,4 +1,4 @@
-# FTM series APRS RX-Only iGate
+# aprs-ftm-igate
 
 A lightweight, containerized APRS Receive-Only (RX-Only) iGate written in Go for **Yaesu FTM-series transceivers** (FTM-100D, FTM-200D, FTM-300D, FTM-400XD, etc.).
 
@@ -46,7 +46,7 @@ Configure the transceiver to decode APRS packets internally and output them over
 
 ```bash
 git clone this-repository-url
-cd ftm-aprs-rxonly-igate
+cd aprs-ftm-igate
 ```
 
 ### 2. Configure and Run
@@ -62,17 +62,17 @@ docker compose up -d
 **With `docker run`:**
 
 ```bash
-docker run -d --name ftm-aprs-rxonly-igate \
+docker run -d --name aprs-ftm-igate \
   --restart unless-stopped \
   --device /dev/ttyUSB0:/dev/ttyUSB0 \
-  -v "$(pwd)/logs:/var/log/ftm-aprs-rxonly-igate" \
+  -v "$(pwd)/logs:/var/log/aprs-ftm-igate" \
   -e SERIAL_PORT=/dev/ttyUSB0 \
   -e BAUD_RATE=9600 \
   -e APRS_CALLSIGN=JF1PEQ-10 \
   -e APRS_PASSCODE=12345 \
-  -e CSV_LOG_DIR=/var/log/ftm-aprs-rxonly-igate \
+  -e CSV_LOG_DIR=/var/log/aprs-ftm-igate \
   -e CSV_LOG_STDOUT=true \
-  ftm-aprs-rxonly-igate
+  aprs-ftm-igate
 ```
 
 **Running directly with Go:**
@@ -100,7 +100,7 @@ All runtime configuration is controlled via environment variables:
 | `APRS_CALLSIGN` | **Yes** | — | Amateur radio callsign with SSID (e.g., `JF1PEQ-10`). Used for APRS-IS login and inserted into gated packets as `,qAR,<APRS_CALLSIGN>`. |
 | `APRS_PASSCODE` | **Yes** | — | 5-digit APRS-IS passcode corresponding to `APRS_CALLSIGN`. |
 | `APRS_SERVER` | No | `rotate.aprs2.net:14580` | APRS-IS server address in `host:port` format. |
-| `SOFTWARE_NAME` | No | `FTM-APRS-RXOnly-iGate` | Software name reported in the APRS-IS `vers` login string. |
+| `SOFTWARE_NAME` | No | `aprs-ftm-igate` | Software name reported in the APRS-IS `vers` login string. |
 | `SOFTWARE_VER` | No | `0.2.0` | Software version reported in the APRS-IS `vers` login string. |
 | `LOG_RAW` | No | `false` | When `true`, prints every raw non-empty line received from the serial port to `STDERR` prefixed with `[RAW]`. Accepts `true`/`false` (`1`/`0`). |
 | `CSV_LOG_DIR` | No | *(empty / disabled)* | Directory for daily UTC-rotated Direwolf-format CSV log files (`YYYY-MM-DD.log`, matching Direwolf `LOGDIR`). Created automatically if it does not exist. |
@@ -120,5 +120,5 @@ chan,utime,isotime,source,heard,level,error,dti,name,symbol,latitude,longitude,s
 - **Daily file logging (`CSV_LOG_DIR`):** Writes `YYYY-MM-DD.log` in UTC, adding the header row only when creating a new empty file.
 - **Docker `STDOUT` output (`CSV_LOG_STDOUT=true`):** Streams pure CSV lines to `STDOUT` while status/error logs go to `STDERR`, so you can view everything via `docker logs` or export CSV cleanly with:
   ```bash
-  docker logs ftm-aprs-rxonly-igate 2>/dev/null > aprs.csv
+  docker logs aprs-ftm-igate 2>/dev/null > aprs.csv
   ```

@@ -11,7 +11,7 @@ RUN go mod download
 
 COPY *.go ./
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -ldflags="-s -w" -o /out/ftm-aprs-rxonly-igate .
+    go build -ldflags="-s -w" -o /out/aprs-ftm-igate .
 
 # Runtime stage
 FROM alpine:3.25
@@ -20,6 +20,6 @@ RUN apk add --no-cache ca-certificates tzdata
 # ENV TZ=Asia/Tokyo
 
 WORKDIR /app
-COPY --from=builder /out/ftm-aprs-rxonly-igate /app/ftm-aprs-rxonly-igate
+COPY --from=builder /out/aprs-ftm-igate /app/aprs-ftm-igate
 
-ENTRYPOINT ["/app/ftm-aprs-rxonly-igate"]
+ENTRYPOINT ["/app/aprs-ftm-igate"]

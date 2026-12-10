@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	defaultSoftwareName = "FTM-APRS-RXOnly-iGate"
+	defaultSoftwareName = "aprs-ftm-igate"
 	defaultSoftwareVer  = "0.2.0"
 )
 
@@ -95,7 +95,7 @@ func main() {
 		log.Fatalf("Configuration error: %v", err)
 	}
 
-	log.Printf("Starting FTM series APRS RX-Only iGate: Callsign=%s, Serial=%s (%d bps), Server=%s, LogRaw=%v, CSVLogDir=%q, CSVLogStdout=%v",
+	log.Printf("Starting aprs-ftm-igate: Callsign=%s, Serial=%s (%d bps), Server=%s, LogRaw=%v, CSVLogDir=%q, CSVLogStdout=%v",
 		cfg.Callsign, cfg.SerialPort, cfg.BaudRate, cfg.AprsServer, cfg.LogRaw, cfg.CSVLogDir, cfg.CSVLogStdout)
 
 	var csvStdout io.Writer
@@ -121,7 +121,7 @@ func main() {
 	go forwardToAprsIS(ctx, cfg, tnc2FrameCh)
 
 	<-ctx.Done()
-	log.Println("Shutting down FTM series APRS RX-Only iGate...")
+	log.Println("Shutting down aprs-ftm-igate...")
 }
 
 // streamFTMSerialPackets reads multi-line PACKET output from the FTM transceiver and emits TNC2 frames.

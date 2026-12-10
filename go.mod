@@ -1,4 +1,4 @@
-module ftm-aprs-rxonly-igate
+module aprs-ftm-igate
 
 go 1.23
 
