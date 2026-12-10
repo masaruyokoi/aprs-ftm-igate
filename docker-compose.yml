@@ -1,0 +1,25 @@
+services:
+  ftm-aprs-rxonly-igate:
+    build: .
+    container_name: ftm-aprs-rxonly-igate
+    restart: unless-stopped
+    devices:
+      - "/dev/ttyUSB0:/dev/ttyUSB0"
+    volumes:
+      - "./logs:/var/log/ftm-aprs-rxonly-igate"
+    environment:
+      SERIAL_PORT: "/dev/ttyUSB0"
+      BAUD_RATE: "9600"
+      APRS_SERVER: "rotate.aprs2.net:14580"
+      APRS_CALLSIGN: "JF1PEQ-10"
+      APRS_PASSCODE: "12345"
+      SOFTWARE_NAME: "FTM-APRS-RXOnly-iGate"
+      SOFTWARE_VER: "0.2.0"
+      LOG_RAW: "true"
+      CSV_LOG_DIR: "/var/log/ftm-aprs-rxonly-igate"
+      CSV_LOG_STDOUT: "true"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
