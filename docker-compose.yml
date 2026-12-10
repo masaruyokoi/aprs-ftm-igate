@@ -11,7 +11,7 @@ services:
       SERIAL_PORT: "/dev/ttyUSB0"
       BAUD_RATE: "9600"
       APRS_SERVER: "rotate.aprs2.net:14580"
-      APRS_CALLSIGN: "JF1PEQ-10"
+      APRS_CALLSIGN: "YOURCALLSIGN-10"
       APRS_PASSCODE: "12345"
       SOFTWARE_NAME: "FTM-APRS-RXOnly-iGate"
       SOFTWARE_VER: "0.2.0"
