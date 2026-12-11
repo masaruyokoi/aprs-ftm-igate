@@ -12,9 +12,8 @@ services:
       BAUD_RATE: "9600"
       APRS_SERVER: "rotate.aprs2.net:14580"
       APRS_CALLSIGN: "YOURCALLSIGN-10"
-      APRS_PASSCODE: "12345"
-      SOFTWARE_NAME: "aprs-ftm-igate"
-      SOFTWARE_VER: "0.2.0"
+      # APRS_PASSCODE is optional; if omitted, it is automatically generated from APRS_CALLSIGN
+      # APRS_PASSCODE: "12345"
       LOG_RAW: "true"
       CSV_LOG_DIR: "/var/log/aprs-ftm-igate"
       CSV_LOG_STDOUT: "true"

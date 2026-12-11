@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -18,11 +19,6 @@ import (
 	"go.bug.st/serial"
 )
 
-const (
-	defaultSoftwareName = "aprs-ftm-igate"
-	defaultSoftwareVer  = "0.2.0"
-)
-
 // GateConfig holds runtime configuration loaded from environment variables.
 type GateConfig struct {
 	SerialPort   string
@@ -30,8 +26,6 @@ type GateConfig struct {
 	AprsServer   string
 	Callsign     string
 	Passcode     string
-	SoftwareName string
-	SoftwareVer  string
 	LogRaw       bool
 	CSVLogDir    string
 	CSVLogStdout bool
@@ -61,8 +55,6 @@ func loadGateConfig() (GateConfig, error) {
 		AprsServer:   getEnvOrDefault("APRS_SERVER", "rotate.aprs2.net:14580"),
 		Callsign:     os.Getenv("APRS_CALLSIGN"),
 		Passcode:     os.Getenv("APRS_PASSCODE"),
-		SoftwareName: getEnvOrDefault("SOFTWARE_NAME", defaultSoftwareName),
-		SoftwareVer:  getEnvOrDefault("SOFTWARE_VER", defaultSoftwareVer),
 		LogRaw:       logRaw,
 		CSVLogDir:    os.Getenv("CSV_LOG_DIR"),
 		CSVLogStdout: csvLogStdout,
@@ -72,7 +64,11 @@ func loadGateConfig() (GateConfig, error) {
 		return GateConfig{}, fmt.Errorf("environment variable APRS_CALLSIGN is required")
 	}
 	if cfg.Passcode == "" {
-		return GateConfig{}, fmt.Errorf("environment variable APRS_PASSCODE is required")
+		passcode, err := GenerateAPRSPasscode(cfg.Callsign)
+		if err != nil {
+			return GateConfig{}, fmt.Errorf("failed to generate APRS_PASSCODE from APRS_CALLSIGN: %w", err)
+		}
+		cfg.Passcode = passcode
 	}
 
 	return cfg, nil
@@ -90,13 +86,35 @@ func getEnvOrDefault(key, fallback string) string {
 var ftmPacketHeaderRegex = regexp.MustCompile(`^([A-Z0-9-]+>[A-Z0-9,*-]+)\s+\[[^\]]+\]\s+<[^>]+>:?$`)
 
 func main() {
+	passcodeCallsign := flag.String("passcode", "", "Generate APRS-IS passcode for the given callsign and exit")
+	showVersion := flag.Bool("version", false, "Print software name and version and exit")
+	flag.Parse()
+
+	if *showVersion {
+		fmt.Printf("%s %s\n", softwareName, getSoftwareVersion())
+		return
+	}
+
+	if *passcodeCallsign != "" {
+		passcode, err := GenerateAPRSPasscode(*passcodeCallsign)
+		if err != nil {
+			log.Fatalf("Failed to generate passcode: %v", err)
+		}
+		fmt.Println(passcode)
+		return
+	}
+
 	cfg, err := loadGateConfig()
 	if err != nil {
 		log.Fatalf("Configuration error: %v", err)
 	}
 
-	log.Printf("Starting aprs-ftm-igate: Callsign=%s, Serial=%s (%d bps), Server=%s, LogRaw=%v, CSVLogDir=%q, CSVLogStdout=%v",
-		cfg.Callsign, cfg.SerialPort, cfg.BaudRate, cfg.AprsServer, cfg.LogRaw, cfg.CSVLogDir, cfg.CSVLogStdout)
+	if os.Getenv("APRS_PASSCODE") == "" {
+		log.Printf("APRS_PASSCODE not set; auto-generated passcode from APRS_CALLSIGN (%s)", cfg.Callsign)
+	}
+
+	log.Printf("Starting %s %s: Callsign=%s, Serial=%s (%d bps), Server=%s, LogRaw=%v, CSVLogDir=%q, CSVLogStdout=%v",
+		softwareName, getSoftwareVersion(), cfg.Callsign, cfg.SerialPort, cfg.BaudRate, cfg.AprsServer, cfg.LogRaw, cfg.CSVLogDir, cfg.CSVLogStdout)
 
 	var csvStdout io.Writer
 	if cfg.CSVLogStdout {
@@ -225,7 +243,7 @@ func forwardToAprsIS(ctx context.Context, cfg GateConfig, in <-chan string) {
 		log.Printf("Connected to APRS-IS server: %s", cfg.AprsServer)
 
 		loginCmd := fmt.Sprintf("user %s pass %s vers %s %s\r\n",
-			cfg.Callsign, cfg.Passcode, cfg.SoftwareName, cfg.SoftwareVer)
+			cfg.Callsign, cfg.Passcode, softwareName, getSoftwareVersion())
 		if _, err := conn.Write([]byte(loginCmd)); err != nil {
 			log.Printf("Failed to send APRS-IS login: %v", err)
 			conn.Close()

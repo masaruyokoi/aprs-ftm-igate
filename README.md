@@ -21,7 +21,7 @@ This daemon reads decoded APRS packet strings output from the transceiver's 10-p
 1. **Transceiver:** Yaesu FTM-series mobile transceiver with built-in APRS TNC (e.g., FTM-300D, FTM-400XD, FTM-200D, FTM-100D)
 2. **Data Cable:** Yaesu **SCU-58** (or SCU-40 / custom 10-pin Mini-DIN to USB-UART cable)
 3. **Host:** Linux host with Docker and Docker Compose (e.g., Raspberry Pi OS)
-4. **APRS-IS Credentials:** Amateur radio callsign with SSID (e.g., `JF1PEQ-10`) and its corresponding 5-digit APRS-IS passcode
+4. **APRS-IS Credentials:** Amateur radio callsign with SSID (e.g., `JF1PEQ-10`). The 5-digit APRS-IS passcode is automatically generated from `APRS_CALLSIGN` if `APRS_PASSCODE` is not provided.
 
 ---
 
@@ -53,7 +53,7 @@ cd aprs-ftm-igate
 
 **With Docker Compose:**
 
-Edit the `environment` values in `docker-compose.yml` (especially `APRS_CALLSIGN`, `APRS_PASSCODE`, and `SERIAL_PORT`), then start the container:
+Edit the `environment` values in `docker-compose.yml` (especially `APRS_CALLSIGN` and `SERIAL_PORT`; `APRS_PASSCODE` is optional and auto-generated if omitted), then start the container:
 
 ```bash
 docker compose up -d
@@ -87,6 +87,14 @@ CSV_LOG_STDOUT=true \
 go run .
 ```
 
+**Generate an APRS-IS passcode via CLI:**
+
+```bash
+go run . -passcode JF1PEQ-10
+# or with Docker:
+docker run --rm aprs-ftm-igate -passcode JF1PEQ-10
+```
+
 ---
 
 ## Environment Variables
@@ -98,10 +106,8 @@ All runtime configuration is controlled via environment variables:
 | `SERIAL_PORT` | Yes* | *(empty)* | Path to the serial device connected to the FTM `DATA` port (e.g., `/dev/ttyUSB0`, `/dev/cu.usbserial-*`). *Not enforced at startup, but required to open the radio connection.* |
 | `BAUD_RATE` | No | `9600` | Serial baud rate. Supported values: `9600`, `19200`, `38400`, `57600`, `115200`. Must match the FTM `COM PORT SETTING` → `SPEED`. |
 | `APRS_CALLSIGN` | **Yes** | — | Amateur radio callsign with SSID (e.g., `JF1PEQ-10`). Used for APRS-IS login and inserted into gated packets as `,qAR,<APRS_CALLSIGN>`. |
-| `APRS_PASSCODE` | **Yes** | — | 5-digit APRS-IS passcode corresponding to `APRS_CALLSIGN`. |
+| `APRS_PASSCODE` | No | *(auto-generated)* | APRS-IS passcode corresponding to `APRS_CALLSIGN`. Automatically generated from `APRS_CALLSIGN` when omitted. |
 | `APRS_SERVER` | No | `rotate.aprs2.net:14580` | APRS-IS server address in `host:port` format. |
-| `SOFTWARE_NAME` | No | `aprs-ftm-igate` | Software name reported in the APRS-IS `vers` login string. |
-| `SOFTWARE_VER` | No | `0.2.0` | Software version reported in the APRS-IS `vers` login string. |
 | `LOG_RAW` | No | `false` | When `true`, prints every raw non-empty line received from the serial port to `STDERR` prefixed with `[RAW]`. Accepts `true`/`false` (`1`/`0`). |
 | `CSV_LOG_DIR` | No | *(empty / disabled)* | Directory for daily UTC-rotated Direwolf-format CSV log files (`YYYY-MM-DD.log`, matching Direwolf `LOGDIR`). Created automatically if it does not exist. |
 | `CSV_LOG_STDOUT` | No | `true` | When `true`, writes the Direwolf-format CSV header and rows to `STDOUT` (operational logs go to `STDERR`), enabling capture via Docker logging drivers (`docker logs`). Set to `false` to disable. |
